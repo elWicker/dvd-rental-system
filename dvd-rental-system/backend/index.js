@@ -70,5 +70,9 @@ app.get('/reportes/ganancia-staff', async (_, res) => {
   res.json(rows);
 });
 
-const PORT = 3000;
-app.listen(PORT, () => console.log(`🚀 API en http://localhost:${PORT}`));
+module.exports = { app, pool };
+
+const PORT = process.env.PORT || 3000;
+if (require.main === module) {
+  app.listen(PORT, '0.0.0.0', () => console.log(`🚀 API en http://0.0.0.0:${PORT}`));
+}

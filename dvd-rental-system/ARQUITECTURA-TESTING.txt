@@ -1,0 +1,247 @@
+```
+╔════════════════════════════════════════════════════════════════════════════╗
+║                 🎬 DVD RENTAL SYSTEM - ARQUITECTURA                       ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           FLUJO DE TESTING                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+LOCAL (Tu máquina)
+══════════════════
+
+    1. git commit
+           ↓
+    [PRE-COMMIT HOOK]
+           ↓
+    npm test ← ① Ejecuta tests localmente
+           ↓
+    ✅ PASS → Permite commit
+    ❌ FAIL → Cancela commit
+
+
+GITHUB (Servidor)
+═════════════════
+
+    2. git push
+           ↓
+    [GITHUB ACTIONS WORKFLOW]
+           ↓
+    npm install
+    npm run test:ci ← ② Ejecuta tests con BD en Docker
+           ↓
+    ✅ PASS → Permite merge
+    ❌ FAIL → Bloquea merge
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        ARCHIVOS Y SUS FUNCIONES                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+🏗️  CONFIGURACIÓN
+   │
+   ├── package.json
+   │   └─ Define scripts: test, test:watch, test:coverage, test:ci
+   │
+   ├── jest.config.js
+   │   └─ Configura el entorno de testing (timeout, coverage, etc.)
+   │
+   └── .github/workflows/backend-tests.yml
+       └─ Define CI/CD automático en GitHub
+
+
+🧪  TESTS
+   │
+   ├── index.test.js (10 TESTS)
+   │   ├─ ✅ GET / (Conexión básica)
+   │   ├─ 🎬 POST /rentas (Crear renta)
+   │   ├─ 🎬 GET /rentas/no-devueltos
+   │   ├─ 🎬 GET /clientes/:id/rentas
+   │   ├─ 📦 PATCH /rentas/:id/devolucion
+   │   ├─ ❌ PATCH /rentas/:id/cancelar
+   │   ├─ 📊 GET /reportes/dvds-mas-rentados
+   │   ├─ 📊 GET /reportes/ganancia-staff
+   │   ├─ ⚠️  Validación de errores (POST sin datos)
+   │   └─ ⚠️  Validación de errores (ID inválido)
+   │
+   └── index.js (MODIFICADO)
+       └─ Ahora exporta app y pool para que Jest pueda importarlos
+
+
+🔄  AUTOMATIZACIÓN
+   │
+   ├── .git/hooks/pre-commit
+   │   └─ Ejecuta: npm test (antes de cada commit)
+   │
+   └── .github/workflows/backend-tests.yml
+       └─ Ejecuta: npm test en servidor (antes de cada merge)
+
+
+📝  DOCUMENTACIÓN
+   │
+   ├── TESTING.md
+   │   └─ Guía completa de cómo usar los tests
+   │
+   ├── README-TESTS.md
+   │   └─ Este archivo (visión general)
+   │
+   └── IMPLEMENTACION.md
+       └─ Resumen de cambios realizados
+
+
+🐘  UTILIDADES
+   │
+   ├── start-postgres-docker.ps1 (Windows/PowerShell)
+   │   └─ Inicia PostgreSQL automáticamente
+   │
+   └── start-postgres-docker.sh (Linux/Mac)
+       └─ Inicia PostgreSQL automáticamente
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CICLO DE VIDA DE UN TEST                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Tú escribes código → Quieres hacer commit
+                        ↓
+                  Git ejecuta pre-commit hook
+                        ↓
+                  npm test se ejecuta
+                        ↓
+                  Jest carga index.test.js
+                        ↓
+                  Conecta a PostgreSQL
+                        ↓
+                  Ejecuta 10 tests:
+                        ├─ Test 1: ✅ PASA
+                        ├─ Test 2: ✅ PASA
+                        ├─ Test 3: ✅ PASA
+                        └─ ... (10 tests totales)
+                        ↓
+                  ✅ TODOS PASAN → ✅ Commit permitido
+                  ❌ UNO FALLA → ❌ Commit bloqueado
+
+
+CUANDO HACES PUSH A GITHUB:
+
+                  Tú haces git push
+                        ↓
+                  GitHub Actions se activa automáticamente
+                        ↓
+                  Se crea un contenedor Ubuntu
+                        ↓
+                  Se instala Node.js 18
+                        ↓
+                  Se inicia PostgreSQL en Docker
+                        ↓
+                  npm install (instala dependencias)
+                        ↓
+                  npm run test:ci (ejecuta tests)
+                        ↓
+                  npm run test:coverage (genera cobertura)
+                        ↓
+                  ✅ TODOS PASAN → Pull Request se puede mergear
+                  ❌ UNO FALLA → Pull Request bloqueado
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                            STACK DE TESTING                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────┐
+│   index.test.js      │  ← Escribes los tests aquí
+└──────────────────────┘
+         ↓
+┌──────────────────────┐
+│     Jest             │  ← Framework de testing
+│  (testRunner)        │
+└──────────────────────┘
+         ↓
+┌──────────────────────┐
+│   supertest          │  ← Prueba la API
+│   (HTTP requests)    │
+└──────────────────────┘
+         ↓
+┌──────────────────────┐
+│   Express (app)      │  ← Tu API
+└──────────────────────┘
+         ↓
+┌──────────────────────┐
+│   PostgreSQL         │  ← Tu base de datos
+│   (dvdrental)        │
+└──────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         COMANDOS PRINCIPALES                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+npm test              │ Ejecuta tests una sola vez
+npm run test:watch   │ Ejecuta tests en modo observación (se re-ejecutan al cambiar)
+npm run test:coverage│ Ejecuta tests y genera reporte de cobertura
+npm run test:ci      │ Ejecuta tests para CI/CD (GitHub Actions)
+npm run start        │ Inicia el servidor
+
+start-postgres-docker.ps1 │ Inicia PostgreSQL en Docker (Windows)
+start-postgres-docker.sh  │ Inicia PostgreSQL en Docker (Linux/Mac)
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      FLUJO VISUAL DE UN TEST                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Ejemplo: "POST /rentas debería crear una renta"
+
+┌─────────────────────────────────────────────────────────┐
+│ test('POST /rentas debería crear una renta', () => {   │
+│   // ARRANGE (Preparar datos)                          │
+│   const datos = {                                      │
+│     customer_id: 1,                                    │
+│     inventory_id: 1,                                   │
+│     staff_id: 1                                        │
+│   }                                                    │
+│                                                         │
+│   // ACT (Ejecutar la acción)                          │
+│   const response = await request(app)                 │
+│     .post('/rentas')                                  │
+│     .send(datos)                                      │
+│     .expect(200)                                      │
+│                                                         │
+│   // ASSERT (Verificar resultado)                     │
+│   expect(response.body).toHaveProperty('rental_id')   │
+│   expect(response.body.customer_id).toBe(1)           │
+│ })                                                     │
+└─────────────────────────────────────────────────────────┘
+
+Este test:
+1. Prepara datos
+2. Envía un POST a /rentas
+3. Verifica que responda con 200
+4. Verifica que tenga rental_id
+5. Verifica que customer_id sea 1
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           RESUMEN FINAL                                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+✅ ANTES:
+   - Tests: ninguno (solo curl básico)
+   - Automatización: ninguna
+   - CI/CD: ninguno
+
+✅ AHORA:
+   - Tests: 10 tests reales que prueban TODO
+   - Automatización: Pre-commit hook + GitHub Actions
+   - CI/CD: Completamente configurado
+   - Documentación: TESTING.md, README-TESTS.md, etc.
+
+RESULTADO:
+═════════
+✅ Código más confiable
+✅ Prevención de bugs antes de desplegar
+✅ Automatización completa
+✅ Colaboración en equipo más segura
+✅ Documentación clara
+
+```

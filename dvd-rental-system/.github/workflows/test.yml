@@ -1,0 +1,31 @@
+name: Run DVD Rental API Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name:  Construir contenedor Docker
+        run: |
+          cd backend
+          docker build -t dvd-api .
+
+      - name:  Ejecutar contenedores
+        run: |
+          cd backend
+          docker-compose up -d
+          sleep 15  # Esperar a que PostgreSQL y la API arranquen
+
+      - name:  Probar API con test.sh
+        run: |
+          cd backend
+          bash test.sh

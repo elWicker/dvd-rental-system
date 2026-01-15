@@ -1,0 +1,68 @@
+name: 🧪 Tests Automáticos - Backend
+
+on:
+  push:
+    branches: [ main, develop ]
+    paths:
+      - 'backend/**'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'backend/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dvdrental
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Usar Node.js 18
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+    
+    - name: Instalar dependencias
+      run: |
+        cd backend
+        npm install
+    
+    - name: Ejecutar tests
+      run: |
+        cd backend
+        npm run test:ci
+      env:
+        DB_HOST: localhost
+        DB_USER: postgres
+        DB_PASSWORD: postgres
+        DB_NAME: dvdrental
+        DB_PORT: 5432
+    
+    - name: Generar reporte de cobertura
+      if: always()
+      run: |
+        cd backend
+        npm run test:coverage || true
+    
+    - name: Subir reporte de cobertura
+      if: always()
+      uses: codecov/codecov-action@v3
+      with:
+        files: ./backend/coverage/lcov.info
+        flags: unittests
+        fail_ci_if_error: false
